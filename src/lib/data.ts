@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, PHOTO_BUCKET } from './supabase';
+import { DEMO_PHOTOS } from './demo';
 import type { Category, Photo, Service, SiteSettings } from './types';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -100,4 +101,11 @@ export function slugify(text: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+}
+
+/** Photos for the public site — falls back to sample images while the gallery is empty. */
+export function usePortfolio() {
+  const q = usePhotos();
+  const isDemo = !q.loading && q.data.length === 0;
+  return { ...q, photos: isDemo ? DEMO_PHOTOS : q.data, isDemo };
 }
